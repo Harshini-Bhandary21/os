@@ -1,0 +1,402 @@
+#include <iostream>
+
+
+#define MAX 20
+
+typedef struct {
+    int pid, at, bt, priority;
+    int remaining, ct, tat, wt, rt;
+} Process;
+
+void display(Process p[], int n)
+{
+    float totalWT = 0, totalTAT = 0, totalRT = 0;
+
+    std::cout << "\nPID\tAT\tBT\tPriority\tCT\tTAT\tWT\tRT\n";
+
+    for (int i = 0; i < n; i++) {
+        p[i].tat = p[i].ct - p[i].at;
+        p[i].wt = p[i].tat - p[i].bt;
+
+        totalWT += p[i].wt;
+        totalTAT += p[i].tat;
+        totalRT += p[i].rt;
+
+        std::cout << "P" << p[i].pid << "\t" << p[i].at << "\t" << p[i].bt << "\t" << p[i].priority << "\t\t" << p[i].ct << "\t" << p[i].tat << "\t" << p[i].wt << "\t" << p[i].rt << "\n";
+    }
+
+    std::cout << "Average Turnaround Time = " << totalTAT / n << "\n";
+    std::cout << "Average Waiting Time = " << totalWT / n << "\n";
+    std::cout << "Average Response Time = " << totalRT / n << "\n";
+}
+
+void fcfs(Process p[], int n)
+{
+    int done[MAX] = {0}, time = 0, completed = 0;
+
+    std::cout << "\nFCFS Scheduling\nGantt Chart:\n";
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (!done[i] && p[i].at <= time &&
+               (index == -1 || p[i].at < p[index].at))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            continue;
+        }
+
+        p[index].rt = time - p[index].at;
+
+        std::cout << "| P" << p[index].pid << " ";
+
+        time += p[index].bt;
+        p[index].ct = time;
+
+        done[index] = 1;
+        completed++;
+    }
+
+    std::cout << "|\n";
+    display(p, n);
+}
+
+void sjf(Process p[], int n)
+{
+    int done[MAX] = {0}, time = 0, completed = 0;
+
+    std::cout << "\nSJF Scheduling\nGantt Chart:\n";
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (!done[i] && p[i].at <= time &&
+               (index == -1 || p[i].bt < p[index].bt))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            continue;
+        }
+
+        p[index].rt = time - p[index].at;
+
+        std::cout << "| P" << p[index].pid << " ";
+
+        time += p[index].bt;
+        p[index].ct = time;
+
+        done[index] = 1;
+        completed++;
+    }
+
+    std::cout << "|\n";
+    display(p, n);
+}
+
+void srtf(Process p[], int n)
+{
+    int completed = 0, time = 0, previous = -1;
+
+    for (int i = 0; i < n; i++)
+        p[i].remaining = p[i].bt;
+
+    std::cout << "\nSRTF Scheduling\nGantt Chart:\n";
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (p[i].at <= time && p[i].remaining > 0 &&
+               (index == -1 || p[i].remaining < p[index].remaining))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            previous = -1;
+            continue;
+        }
+
+        if (previous != index) {
+            if (previous != -1)
+                std::cout << " ";
+
+            std::cout << "| P" << p[index].pid << " ";
+
+            if (p[index].remaining == p[index].bt)
+                p[index].rt = time - p[index].at;
+
+            previous = index;
+        }
+
+        p[index].remaining--;
+        time++;
+
+        if (p[index].remaining == 0) {
+            p[index].ct = time;
+            completed++;
+        }
+    }
+
+    std::cout << "|\n";
+    display(p, n);
+}
+
+void priorityNonPreemptive(Process p[], int n)
+{
+    int done[MAX] = {0}, time = 0, completed = 0;
+
+    std::cout << "\nPriority Non-Preemptive\nGantt Chart:\n";
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (!done[i] && p[i].at <= time &&
+               (index == -1 || p[i].priority < p[index].priority))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            continue;
+        }
+
+        p[index].rt = time - p[index].at;
+
+        std::cout << "| P" << p[index].pid << " ";
+
+        time += p[index].bt;
+        p[index].ct = time;
+
+        done[index] = 1;
+        completed++;
+    }
+
+    std::cout << "|\n";
+    display(p, n);
+}
+
+void priorityPreemptive(Process p[], int n)
+{
+    int completed = 0, time = 0, previous = -1;
+
+    for (int i = 0; i < n; i++)
+        p[i].remaining = p[i].bt;
+
+    std::cout << "\nPriority Preemptive\nGantt Chart:\n";
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (p[i].at <= time && p[i].remaining > 0 &&
+               (index == -1 || p[i].priority < p[index].priority))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            previous = -1;
+            continue;
+        }
+
+        if (previous != index) {
+            std::cout << "| P" << p[index].pid << " ";
+
+            if (p[index].remaining == p[index].bt)
+                p[index].rt = time - p[index].at;
+
+            previous = index;
+        }
+
+        p[index].remaining--;
+        time++;
+
+        if (p[index].remaining == 0) {
+            p[index].ct = time;
+            completed++;
+        }
+    }
+
+    std::cout << "|\n";
+    display(p, n);
+}
+
+void roundRobin(Process p[], int n, int quantum)
+{
+    int queue[1000], front = 0, rear = 0;
+    int added[MAX] = {0}, completed = 0, time = 0;
+
+    for (int i = 0; i < n; i++)
+        p[i].remaining = p[i].bt;
+
+    std::cout << "\nRound Robin\nGantt Chart:\n";
+
+    while (completed < n) {
+        for (int i = 0; i < n; i++)
+            if (!added[i] && p[i].at <= time) {
+                queue[rear++] = i;
+                added[i] = 1;
+            }
+
+        if (front == rear) {
+            time++;
+            continue;
+        }
+
+        int index = queue[front++];
+
+        if (p[index].remaining == p[index].bt)
+            p[index].rt = time - p[index].at;
+
+        std::cout << "| P" << p[index].pid << " ";
+
+        int runTime = p[index].remaining < quantum ?
+                      p[index].remaining : quantum;
+
+        for (int t = 0; t < runTime; t++) {
+            time++;
+            p[index].remaining--;
+
+            for (int i = 0; i < n; i++)
+                if (!added[i] && p[i].at <= time) {
+                    queue[rear++] = i;
+                    added[i] = 1;
+                }
+        }
+
+        if (p[index].remaining == 0) {
+            p[index].ct = time;
+            completed++;
+        } else {
+            queue[rear++] = index;
+        }
+    }
+
+    std::cout << "|\n";
+    display(p, n);
+}
+
+int main()
+{
+    Process p[MAX], temp[MAX];
+    int n, choice, quantum;
+
+    std::cout << "Enter number of processes: ";
+    std::cin >> n;
+
+    if (n < 1 || n > MAX) {
+        std::cout << "Invalid number of processes.\n";
+        return 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        p[i].pid = i + 1;
+
+        std::cout << "\nProcess P" << i + 1 << "\n";
+
+        std::cout << "Arrival Time: ";
+        std::cin >> p[i].at;
+
+        std::cout << "Burst Time: ";
+        std::cin >> p[i].bt;
+
+        std::cout << "Priority (smaller number = higher priority): ";
+        std::cin >> p[i].priority;
+    }
+
+    do {
+        std::cout << "\n===== CPU SCHEDULING MENU =====\n";
+        std::cout << "1. FCFS\n";
+        std::cout << "2. SJF\n";
+        std::cout << "3. SRTF\n";
+        std::cout << "4. Priority Non-Preemptive\n";
+        std::cout << "5. Priority Preemptive\n";
+        std::cout << "6. Round Robin\n";
+        std::cout << "7. Exit\n";
+
+        std::cout << "Enter your choice: ";
+        std::cin >> choice;
+
+        for (int i = 0; i < n; i++)
+            temp[i] = p[i];
+
+        switch (choice) {
+            case 1:
+                fcfs(temp, n);
+                break;
+
+            case 2:
+                sjf(temp, n);
+                break;
+
+            case 3:
+                srtf(temp, n);
+                break;
+
+            case 4:
+                priorityNonPreemptive(temp, n);
+                break;
+
+            case 5:
+                priorityPreemptive(temp, n);
+                break;
+
+            case 6:
+                std::cout << "Enter time quantum: ";
+                std::cin >> quantum;
+
+                if (quantum > 0)
+                    roundRobin(temp, n, quantum);
+                else
+                    std::cout << "Time quantum must be positive.\n";
+                break;
+
+            case 7:
+                std::cout << "Exiting...\n";
+                break;
+
+            default:
+                std::cout << "Invalid choice.\n";
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
+
+
+
+nano scheduler.cpp
+
+-------code--------
+
+g++ scheduler.cpp -o scheduler
+./scheduler
+
+
+Simple explanation:
+- FCFS executes processes in arrival order.
+- SJF executes the available process with the shortest burst time.
+- SRTF executes the process with the shortest remaining time.
+- Priority selects the process with the highest priority.
+- Round Robin gives each process a fixed time quantum.
+- The program calculates CT, TAT, WT and RT.
+Priority rule: In this program, a smaller priority number means a higher priority.
+
+
+
+AT = Arrival Time
+BT = Burst Time
+CT = Completion Time
+TAT = Turnaround Time
+WT = Waiting Time
+RT = Response Time
+
+
+TAT = CT - AT
+WT = TAT - BT
+RT = First CPU Start Time - AT

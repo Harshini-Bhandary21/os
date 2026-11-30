@@ -1,0 +1,99 @@
+#include <iostream>
+
+
+int main()
+{
+    int n, m;
+
+    int allocation[10][10], maximum[10][10];
+    int need[10][10], available[10], work[10];
+    int finished[10] = {0};
+
+    int safeSequence[10], count = 0;
+
+    std::cout << "Enter processes and resource types: ";
+    std::cin >> n >> m;
+
+    std::cout << "Enter Allocation Matrix:\n";
+
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            std::cin >> allocation[i][j];
+
+    std::cout << "Enter Maximum Matrix:\n";
+
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++) {
+            std::cin >> maximum[i][j];
+            need[i][j] = maximum[i][j] - allocation[i][j];
+        }
+
+    std::cout << "Enter Available Resources:\n";
+
+    for (int j = 0; j < m; j++) {
+        std::cin >> available[j];
+        work[j] = available[j];
+    }
+
+    while (count < n) {
+        int found = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (finished[i])
+                continue;
+
+            int canFinish = 1;
+
+            for (int j = 0; j < m; j++)
+                if (need[i][j] > work[j])
+                    canFinish = 0;
+
+            if (canFinish) {
+                for (int j = 0; j < m; j++)
+                    work[j] += allocation[i][j];
+
+                safeSequence[count++] = i;
+                finished[i] = 1;
+                found = 1;
+            }
+        }
+
+        if (!found)
+            break;
+    }
+
+    if (count == n) {
+        std::cout << "Safe state.\n";
+        std::cout << "Safe sequence: ";
+
+        for (int i = 0; i < n; i++)
+            std::cout << "P" << safeSequence[i] << " ";
+
+        std::cout << "\n";
+    } else {
+        std::cout << "Unsafe state. No safe sequence exists.\n";
+    }
+
+    return 0;
+}
+
+
+
+
+
+
+nano banker_safety.cpp
+
+----------code-----------
+
+g++ banker_safety.cpp -o banker_safety
+./banker_safety
+
+
+
+Explanation:
+- Calculate the Need Matrix.
+- Compare Need with Available Work.
+- If a process can finish, release its allocated resources.
+- Repeat until all processes finish or no further process can proceed.
+- If all finish, the system is safe.

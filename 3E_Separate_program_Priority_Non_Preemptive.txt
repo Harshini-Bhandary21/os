@@ -1,0 +1,74 @@
+#include <iostream>
+
+
+int main()
+{
+    int n, at[20], bt[20], priority[20], ct[20];
+    int done[20] = {0}, time = 0, completed = 0;
+
+    float totalWT = 0, totalTAT = 0;
+
+    std::cout << "Enter number of processes: ";
+    std::cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        std::cout << "P" << i + 1 << ": Enter AT, BT and Priority: ";
+        std::cin >> at[i] >> bt[i] >> priority[i];
+    }
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (!done[i] && at[i] <= time &&
+               (index == -1 || priority[i] < priority[index]))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            continue;
+        }
+
+        std::cout << "| P" << index + 1 << " ";
+
+        time += bt[index];
+        ct[index] = time;
+
+        done[index] = 1;
+        completed++;
+    }
+
+    std::cout << "|\nPID\tCT\tTAT\tWT\n";
+
+    for (int i = 0; i < n; i++) {
+        int tat = ct[i] - at[i];
+        int wt = tat - bt[i];
+
+        totalTAT += tat;
+        totalWT += wt;
+
+        std::cout << "P" << i + 1 << "\t" << ct[i] << "\t" << tat << "\t" << wt << "\n";
+    }
+
+    std::cout << "Average TAT = " << totalTAT / n << "\n";
+    std::cout << "Average WT = " << totalWT / n << "\n";
+
+    std::cout << "Smaller priority number means higher priority.\n";
+
+    return 0;
+}
+
+
+
+
+nano priority_nonpreemptive.cpp
+
+-------code--------
+
+g++ priority_nonpreemptive.cpp -o priority_nonpreemptive
+./priority_nonpreemptive
+
+
+
+
+Explanation: The available process with the highest priority executes first and runs until completion. A smaller priority number means higher priority.

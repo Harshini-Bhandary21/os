@@ -1,0 +1,76 @@
+#include <iostream>
+
+
+int main()
+{
+    int n, at[20], bt[20], ct[20], tat[20], wt[20];
+    int order[20], done[20] = {0};
+    int time = 0, completed = 0;
+
+    float totalWT = 0, totalTAT = 0;
+
+    std::cout << "Enter number of processes: ";
+    std::cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        std::cout << "P" << i + 1 << " Arrival Time and Burst Time: ";
+        std::cin >> at[i] >> bt[i];
+    }
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (!done[i] && at[i] <= time &&
+               (index == -1 || at[i] < at[index]))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            continue;
+        }
+
+        order[completed] = index;
+        time += bt[index];
+        ct[index] = time;
+
+        done[index] = 1;
+        completed++;
+    }
+
+    std::cout << "Gantt Chart: ";
+
+    for (int i = 0; i < n; i++)
+        std::cout << "| P" << order[i] + 1 << " ";
+
+    std::cout << "|\n";
+
+    std::cout << "PID\tCT\tTAT\tWT\n";
+
+    for (int i = 0; i < n; i++) {
+        tat[i] = ct[i] - at[i];
+        wt[i] = tat[i] - bt[i];
+
+        totalTAT += tat[i];
+        totalWT += wt[i];
+
+        std::cout << "P" << i + 1 << "\t" << ct[i] << "\t" << tat[i] << "\t" << wt[i] << "\n";
+    }
+
+    std::cout << "Average TAT = " << totalTAT / n << "\n";
+    std::cout << "Average WT = " << totalWT / n << "\n";
+
+    return 0;
+}
+
+
+
+nano fcfs.cpp
+
+-------code--------
+
+g++ fcfs.cpp -o fcfs
+./fcfs
+
+
+Explanation: The process that arrives first gets the CPU first. It runs until completion.

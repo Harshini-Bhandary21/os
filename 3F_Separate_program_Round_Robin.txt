@@ -1,0 +1,101 @@
+#include <iostream>
+
+
+int main()
+{
+    int n, at[20], bt[20], rem[20], ct[20], first[20];
+    int queue[1000], added[20] = {0};
+    int front = 0, rear = 0, time = 0;
+    int quantum, completed = 0;
+
+    float totalWT = 0, totalTAT = 0;
+
+    std::cout << "Enter number of processes: ";
+    std::cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        std::cout << "P" << i + 1 << " Arrival Time and Burst Time: ";
+        std::cin >> at[i] >> bt[i];
+
+        rem[i] = bt[i];
+        first[i] = -1;
+    }
+
+    std::cout << "Enter time quantum: ";
+    std::cin >> quantum;
+
+    if (quantum <= 0) {
+        std::cout << "Invalid quantum.\n";
+        return 1;
+    }
+
+    while (completed < n) {
+        for (int i = 0; i < n; i++)
+            if (!added[i] && at[i] <= time) {
+                queue[rear++] = i;
+                added[i] = 1;
+            }
+
+        if (front == rear) {
+            time++;
+            continue;
+        }
+
+        int index = queue[front++];
+
+        if (first[index] == -1)
+            first[index] = time;
+
+        std::cout << "| P" << index + 1 << " ";
+
+        int runTime = rem[index] < quantum ?
+                      rem[index] : quantum;
+
+        for (int t = 0; t < runTime; t++) {
+            time++;
+            rem[index]--;
+
+            for (int i = 0; i < n; i++)
+                if (!added[i] && at[i] <= time) {
+                    queue[rear++] = i;
+                    added[i] = 1;
+                }
+        }
+
+        if (rem[index] == 0) {
+            ct[index] = time;
+            completed++;
+        } else {
+            queue[rear++] = index;
+        }
+    }
+
+    std::cout << "|\nPID\tCT\tTAT\tWT\tRT\n";
+
+    for (int i = 0; i < n; i++) {
+        int tat = ct[i] - at[i];
+        int wt = tat - bt[i];
+        int rt = first[i] - at[i];
+
+        totalTAT += tat;
+        totalWT += wt;
+
+        std::cout << "P" << i + 1 << "\t" << ct[i] << "\t" << tat << "\t" << wt << "\t" << rt << "\n";
+    }
+
+    std::cout << "Average TAT = " << totalTAT / n << "\n";
+    std::cout << "Average WT = " << totalWT / n << "\n";
+
+    return 0;
+}
+
+
+nano round_robin.cpp
+
+-------code----------
+
+g++ round_robin.cpp -o round_robin
+./round_robin
+
+
+Explanation: Each process gets CPU time for a fixed time quantum. If it does not finish, it goes to the back of the ready queue.

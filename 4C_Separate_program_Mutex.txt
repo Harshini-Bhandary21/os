@@ -1,0 +1,59 @@
+#include <iostream>
+#include <pthread.h>
+
+
+int counter = 0;
+
+pthread_mutex_t lock;
+
+void *increaseCounter(void *arg)
+{
+    (void)arg;
+
+    for (int i = 0; i < 100000; i++) {
+        pthread_mutex_lock(&lock);
+
+        counter++;
+
+        pthread_mutex_unlock(&lock);
+    }
+
+    return NULL;
+}
+
+int main()
+{
+    pthread_t thread1, thread2;
+
+    pthread_mutex_init(&lock, NULL);
+
+    pthread_create(&thread1, NULL, increaseCounter, NULL);
+    pthread_create(&thread2, NULL, increaseCounter, NULL);
+
+    pthread_join(thread1, NULL);
+    pthread_join(thread2, NULL);
+
+    std::cout << "Final counter value: " << counter << "\n";
+
+    pthread_mutex_destroy(&lock);
+
+    return 0;
+}
+
+
+
+nano mutex_demo.cpp
+
+--------code----------
+
+g++ mutex_demo.cpp -o mutex_demo -pthread
+./mutex_demo
+
+
+
+Explanation:
+- Both threads increase the same counter.
+- Mutex allows only one thread to access the counter at a time.
+- It prevents race conditions.
+- pthread_mutex_lock() locks the resource.
+- pthread_mutex_unlock() releases the resource.

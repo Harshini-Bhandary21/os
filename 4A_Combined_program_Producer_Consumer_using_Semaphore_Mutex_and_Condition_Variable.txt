@@ -1,0 +1,159 @@
+#include <iostream>
+#include <pthread.h>
+#include <semaphore.h>
+#include <unistd.h>
+
+
+#define BUFFER_SIZE 5
+#define ITEMS 10
+
+int buffer[BUFFER_SIZE];
+int in = 0, out = 0, count = 0;
+
+pthread_mutex_t mutex;
+pthread_cond_t not_empty, not_full;
+
+sem_t emptySlots, fullSlots;
+
+void *producer(void *arg)
+{
+    (void)arg;
+
+    for (int item = 1; item <= ITEMS; item++) {
+        sem_wait(&emptySlots);
+
+        pthread_mutex_lock(&mutex);
+
+        while (count == BUFFER_SIZE)
+            pthread_cond_wait(&not_full, &mutex);
+
+        buffer[in] = item;
+        in = (in + 1) % BUFFER_SIZE;
+        count++;
+
+        std::cout << "Producer produced: " << item << "\n";
+
+        pthread_cond_signal(&not_empty);
+
+        pthread_mutex_unlock(&mutex);
+
+        sem_post(&fullSlots);
+
+        sleep(1);
+    }
+
+    return NULL;
+}
+
+void *consumer(void *arg)
+{
+    (void)arg;
+
+    for (int i = 1; i <= ITEMS; i++) {
+        sem_wait(&fullSlots);
+
+        pthread_mutex_lock(&mutex);
+
+        while (count == 0)
+            pthread_cond_wait(&not_empty, &mutex);
+
+        int item = buffer[out];
+
+        out = (out + 1) % BUFFER_SIZE;
+        count--;
+
+        std::cout << "Consumer consumed: " << item << "\n";
+
+        pthread_cond_signal(&not_full);
+
+        pthread_mutex_unlock(&mutex);
+
+        sem_post(&emptySlots);
+
+        sleep(1);
+    }
+
+    return NULL;
+}
+
+void runProgram()
+{
+    pthread_t producerThread, consumerThread;
+
+    in = out = count = 0;
+
+    sem_init(&emptySlots, 0, BUFFER_SIZE);
+    sem_init(&fullSlots, 0, 0);
+
+    pthread_mutex_init(&mutex, NULL);
+
+    pthread_cond_init(&not_empty, NULL);
+    pthread_cond_init(&not_full, NULL);
+
+    std::cout << "Starting Producer-Consumer...\n";
+
+    pthread_create(&producerThread, NULL, producer, NULL);
+    pthread_create(&consumerThread, NULL, consumer, NULL);
+
+    pthread_join(producerThread, NULL);
+    pthread_join(consumerThread, NULL);
+
+    std::cout << "All items processed successfully.\n";
+
+    pthread_mutex_destroy(&mutex);
+
+    pthread_cond_destroy(&not_empty);
+    pthread_cond_destroy(&not_full);
+
+    sem_destroy(&emptySlots);
+    sem_destroy(&fullSlots);
+}
+
+int main()
+{
+    int choice;
+
+    while (1) {
+        std::cout << "\n===== SYNCHRONIZATION MENU =====\n";
+        std::cout << "1. Run Producer-Consumer\n";
+        std::cout << "2. Exit\n";
+
+        std::cout << "Enter your choice: ";
+
+        if (!(std::cin >> choice ))
+            return 1;
+
+        if (choice == 1)
+            runProgram();
+
+        else if (choice == 2) {
+            std::cout << "Exiting program...\n";
+            break;
+        }
+
+        else
+            std::cout << "Invalid choice. Try again.\n";
+    }
+
+    return 0;
+}
+
+
+
+
+nano producer_consumer.cpp
+
+-----------code----------
+
+g++ producer_consumer.cpp -o producer_consumer -pthread
+./producer_consumer
+
+
+Simple explanation:
+- Producer generates items and inserts them into the buffer.
+- Consumer removes items from the buffer.
+- Semaphore controls empty and full buffer slots.
+- Mutex protects shared data.
+- Condition variable allows threads to wait until the buffer is ready.
+- pthread_create() creates threads.
+- pthread_join() waits for threads to finish.

@@ -1,0 +1,72 @@
+#include <iostream>
+
+
+int main()
+{
+    int n, at[20], bt[20], ct[20], tat[20], wt[20];
+    int done[20] = {0}, time = 0, completed = 0;
+
+    float totalWT = 0, totalTAT = 0;
+
+    std::cout << "Enter number of processes: ";
+    std::cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        std::cout << "P" << i + 1 << " Arrival Time and Burst Time: ";
+        std::cin >> at[i] >> bt[i];
+    }
+
+    std::cout << "Gantt Chart: ";
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (!done[i] && at[i] <= time &&
+               (index == -1 || bt[i] < bt[index]))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            continue;
+        }
+
+        std::cout << "| P" << index + 1 << " ";
+
+        time += bt[index];
+        ct[index] = time;
+
+        done[index] = 1;
+        completed++;
+    }
+
+    std::cout << "|\nPID\tCT\tTAT\tWT\n";
+
+    for (int i = 0; i < n; i++) {
+        tat[i] = ct[i] - at[i];
+        wt[i] = tat[i] - bt[i];
+
+        totalTAT += tat[i];
+        totalWT += wt[i];
+
+        std::cout << "P" << i + 1 << "\t" << ct[i] << "\t" << tat[i] << "\t" << wt[i] << "\n";
+    }
+
+    std::cout << "Average TAT = " << totalTAT / n << "\n";
+    std::cout << "Average WT = " << totalWT / n << "\n";
+
+    return 0;
+}
+
+
+
+
+nano sjf.cpp
+
+--------code--------
+
+g++ sjf.cpp -o sjf
+./sjf
+
+
+Explanation: Among the processes that have arrived, the process with the smallest burst time executes first. It is non-preemptive.

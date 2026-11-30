@@ -1,0 +1,58 @@
+#include <iostream>
+#include <pthread.h>
+#include <semaphore.h>
+
+
+sem_t available;
+
+void *worker(void *arg)
+{
+    int number = *(int *)arg;
+
+    sem_wait(&available);
+
+    std::cout << "Worker " << number << " is using the resource.\n";
+    std::cout << "Worker " << number << " finished.\n";
+
+    sem_post(&available);
+
+    return NULL;
+}
+
+int main()
+{
+    pthread_t thread1, thread2;
+
+    int first = 1, second = 2;
+
+    sem_init(&available, 0, 1);
+
+    pthread_create(&thread1, NULL, worker, &first);
+    pthread_create(&thread2, NULL, worker, &second);
+
+    pthread_join(thread1, NULL);
+    pthread_join(thread2, NULL);
+
+    sem_destroy(&available);
+
+    return 0;
+}
+
+
+
+
+nano semaphore_demo.cpp
+
+-------code--------
+
+g++ semaphore_demo.cpp -o semaphore_demo -pthread
+./semaphore_demo
+
+
+
+
+Explanation:
+- sem_init() initializes the semaphore.
+- sem_wait() decreases the semaphore value and waits if unavailable.
+- sem_post() releases the semaphore.
+- Here, only one worker can use the resource at a time.

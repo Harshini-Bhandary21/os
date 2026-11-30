@@ -1,0 +1,78 @@
+#include <iostream>
+
+
+int main()
+{
+    int n, at[20], bt[20], rem[20], ct[20], first[20];
+    int time = 0, completed = 0;
+
+    float totalWT = 0, totalTAT = 0;
+
+    std::cout << "Enter number of processes: ";
+    std::cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        std::cout << "P" << i + 1 << " Arrival Time and Burst Time: ";
+        std::cin >> at[i] >> bt[i];
+
+        rem[i] = bt[i];
+        first[i] = -1;
+    }
+
+    while (completed < n) {
+        int index = -1;
+
+        for (int i = 0; i < n; i++)
+            if (at[i] <= time && rem[i] > 0 &&
+               (index == -1 || rem[i] < rem[index]))
+                index = i;
+
+        if (index == -1) {
+            time++;
+            continue;
+        }
+
+        if (first[index] == -1)
+            first[index] = time;
+
+        rem[index]--;
+        time++;
+
+        if (rem[index] == 0) {
+            ct[index] = time;
+            completed++;
+        }
+    }
+
+    std::cout << "PID\tCT\tTAT\tWT\tRT\n";
+
+    for (int i = 0; i < n; i++) {
+        int tat = ct[i] - at[i];
+        int wt = tat - bt[i];
+        int rt = first[i] - at[i];
+
+        totalTAT += tat;
+        totalWT += wt;
+
+        std::cout << "P" << i + 1 << "\t" << ct[i] << "\t" << tat << "\t" << wt << "\t" << rt << "\n";
+    }
+
+    std::cout << "Average TAT = " << totalTAT / n << "\n";
+    std::cout << "Average WT = " << totalWT / n << "\n";
+
+    return 0;
+}
+
+
+
+
+nano srtf.cpp
+
+-------code-------
+
+g++ srtf.cpp -o srtf
+./srtf
+
+
+
+Explanation: The process with the shortest remaining time executes. If a new process arrives with a shorter remaining time, it can interrupt the current process.

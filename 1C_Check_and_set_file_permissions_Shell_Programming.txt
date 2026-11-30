@@ -1,0 +1,40 @@
+#!/bin/bash
+
+echo "Enter file or directory path:"
+read filePath
+
+if [ ! -e "$filePath" ]; then
+    echo "Path does not exist."
+    exit 1
+fi
+
+echo "Current permissions:"
+ls -ld "$filePath"
+
+echo "Enter permission (for example 755, 644):"
+read permission
+
+chmod "$permission" "$filePath"
+
+echo "Updated permissions:"
+ls -ld "$filePath"
+
+echo "Permission update completed."
+
+
+
+nano file_permissions.sh
+
+------code-------
+
+chmod +x file_permissions.sh
+./file_permissions.sh
+
+
+
+Explanation:
+- -e checks whether the path exists.
+- ls -ld displays file or directory permissions.
+- chmod changes permissions.
+- 755 means owner has read, write and execute; others have read and execute.
+- 644 means owner has read and write; others have read-only permission.

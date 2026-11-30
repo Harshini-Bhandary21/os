@@ -1,0 +1,84 @@
+#include <iostream>
+#include <pthread.h>
+#include <unistd.h>
+
+
+int dataReady = 0;
+
+pthread_mutex_t lock;
+pthread_cond_t condition;
+
+void *producer(void *arg)
+{
+    (void)arg;
+
+    sleep(1);
+
+    pthread_mutex_lock(&lock);
+
+    dataReady = 1;
+
+    std::cout << "Producer: Data is ready.\n";
+
+    pthread_cond_signal(&condition);
+
+    pthread_mutex_unlock(&lock);
+
+    return NULL;
+}
+
+void *consumer(void *arg)
+{
+    (void)arg;
+
+    pthread_mutex_lock(&lock);
+
+    while (dataReady == 0) {
+        std::cout << "Consumer: Waiting for data.\n";
+
+        pthread_cond_wait(&condition, &lock);
+    }
+
+    std::cout << "Consumer: Data received.\n";
+
+    pthread_mutex_unlock(&lock);
+
+    return NULL;
+}
+
+int main()
+{
+    pthread_t producerThread, consumerThread;
+
+    pthread_mutex_init(&lock, NULL);
+    pthread_cond_init(&condition, NULL);
+
+    pthread_create(&consumerThread, NULL, consumer, NULL);
+    pthread_create(&producerThread, NULL, producer, NULL);
+
+    pthread_join(producerThread, NULL);
+    pthread_join(consumerThread, NULL);
+
+    pthread_cond_destroy(&condition);
+    pthread_mutex_destroy(&lock);
+
+    return 0;
+}
+
+
+
+
+nano condition_demo.cpp
+
+--------code---------
+
+g++ condition_demo.cpp -o condition_demo -pthread
+./condition_demo
+
+
+
+Explanation:
+- Consumer waits if data is not ready.
+- Producer sets dataReady = 1.
+- pthread_cond_signal() wakes the waiting consumer.
+- Consumer receives the data and continues.

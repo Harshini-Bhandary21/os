@@ -1,0 +1,76 @@
+#include <iostream>
+#include <pthread.h>
+
+
+int buffer = 0;
+int full = 0;
+
+pthread_mutex_t lock;
+pthread_cond_t cond;
+
+void* producer(void* arg)
+{
+    for (int i = 1; i <= 5; i++) {
+        pthread_mutex_lock(&lock);
+
+        while (full)
+            pthread_cond_wait(&cond, &lock);
+
+        buffer = i;
+        full = 1;
+
+        std::cout << "Producer produced: " << buffer << "\n";
+
+        pthread_cond_signal(&cond);
+
+        pthread_mutex_unlock(&lock);
+    }
+
+    return NULL;
+}
+
+void* consumer(void* arg)
+{
+    for (int i = 1; i <= 5; i++) {
+        pthread_mutex_lock(&lock);
+
+        while (!full)
+            pthread_cond_wait(&cond, &lock);
+
+        std::cout << "Consumer consumed: " << buffer << "\n";
+
+        full = 0;
+
+        pthread_cond_signal(&cond);
+
+        pthread_mutex_unlock(&lock);
+    }
+
+    return NULL;
+}
+
+int main()
+{
+    pthread_t p, c;
+
+    pthread_mutex_init(&lock, NULL);
+    pthread_cond_init(&cond, NULL);
+
+    pthread_create(&p, NULL, producer, NULL);
+    pthread_create(&c, NULL, consumer, NULL);
+
+    pthread_join(p, NULL);
+    pthread_join(c, NULL);
+
+    pthread_mutex_destroy(&lock);
+    pthread_cond_destroy(&cond);
+
+    return 0;
+}
+
+
+
+
+nano producer_condition.cpp
+g++ producer_condition.cpp -o producer_condition -pthread
+./producer_condition

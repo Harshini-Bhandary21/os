@@ -1,0 +1,113 @@
+#!/bin/bash
+
+while true
+do
+    echo "========== FILE AND DIRECTORY MENU =========="
+    echo "1. Create file"
+    echo "2. Display file"
+    echo "3. Copy file"
+    echo "4. Rename file"
+    echo "5. Delete file"
+    echo "6. Create directory"
+    echo "7. List directory"
+    echo "8. Delete directory"
+    echo "9. Exit"
+
+    echo "Enter your choice:"
+    read choice
+
+    case $choice in
+        1)
+            echo "Enter file name:"
+            read fileName
+            touch "$fileName"
+            echo "File created."
+            ;;
+
+        2)
+            echo "Enter file name:"
+            read fileName
+
+            if [ -f "$fileName" ]; then
+                cat "$fileName"
+            else
+                echo "File not found."
+            fi
+            ;;
+
+        3)
+            echo "Enter source file:"
+            read sourceFile
+            echo "Enter destination:"
+            read destination
+            cp "$sourceFile" "$destination"
+            echo "Copy command completed."
+            ;;
+
+        4)
+            echo "Enter old file name:"
+            read oldName
+            echo "Enter new file name:"
+            read newName
+            mv "$oldName" "$newName"
+            echo "Rename command completed."
+            ;;
+
+        5)
+            echo "Enter file name:"
+            read fileName
+            rm -i "$fileName"
+            ;;
+
+        6)
+            echo "Enter directory name:"
+            read directoryName
+            mkdir -p "$directoryName"
+            echo "Directory created."
+            ;;
+
+        7)
+            echo "Enter directory path (use . for current directory):"
+            read directoryName
+            ls -la "$directoryName"
+            ;;
+
+        8)
+            echo "Enter empty directory name:"
+            read directoryName
+            rmdir "$directoryName"
+            ;;
+
+        9)
+            echo "Exiting..."
+            exit 0
+            ;;
+
+        *)
+            echo "Invalid choice."
+            ;;
+    esac
+done
+
+
+
+nano file_directory.sh
+
+-----code------
+
+chmod +x file_directory.sh
+./file_directory.sh
+
+
+
+
+Explanation:
+Command	Purpose
+touch	Creates a file
+cat	Displays file contents
+cp	Copies a file
+mv	Renames or moves a file
+rm	Deletes a file
+mkdir	Creates a directory
+ls	Lists directory contents
+rmdir	Deletes an empty directory

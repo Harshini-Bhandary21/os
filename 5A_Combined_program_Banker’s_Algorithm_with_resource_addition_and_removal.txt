@@ -1,0 +1,201 @@
+#include <iostream>
+
+
+#define MAX 20
+
+int safetyCheck(int n, int m, int allocation[MAX][MAX],
+                int need[MAX][MAX], int available[MAX],
+                int safeSequence[MAX])
+{
+    int work[MAX], finished[MAX] = {0};
+    int count = 0;
+
+    for (int j = 0; j < m; j++)
+        work[j] = available[j];
+
+    while (count < n) {
+        int found = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (finished[i])
+                continue;
+
+            int canFinish = 1;
+
+            for (int j = 0; j < m; j++)
+                if (need[i][j] > work[j]) {
+                    canFinish = 0;
+                    break;
+                }
+
+            if (canFinish) {
+                for (int j = 0; j < m; j++)
+                    work[j] += allocation[i][j];
+
+                safeSequence[count++] = i;
+                finished[i] = 1;
+                found = 1;
+            }
+        }
+
+        if (!found)
+            return 0;
+    }
+
+    return 1;
+}
+
+int main()
+{
+    int n, m;
+
+    int allocation[MAX][MAX], maximum[MAX][MAX];
+    int need[MAX][MAX], available[MAX], safeSequence[MAX];
+
+    int change[MAX], oldAvailable[MAX];
+
+    std::cout << "Enter number of processes: ";
+    std::cin >> n;
+
+    std::cout << "Enter number of resource types: ";
+    std::cin >> m;
+
+    if (n < 1 || n > MAX || m < 1 || m > MAX) {
+        std::cout << "Invalid input size.\n";
+        return 1;
+    }
+
+    std::cout << "Enter Allocation Matrix:\n";
+
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            std::cin >> allocation[i][j];
+
+    std::cout << "Enter Maximum Matrix:\n";
+
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++) {
+            std::cin >> maximum[i][j];
+
+            if (maximum[i][j] < allocation[i][j]) {
+                std::cout << "Maximum cannot be less than Allocation.\n";
+                return 1;
+            }
+
+            need[i][j] = maximum[i][j] - allocation[i][j];
+        }
+
+    std::cout << "Enter Available Resources:\n";
+
+    for (int j = 0; j < m; j++)
+        std::cin >> available[j];
+
+    std::cout << "\nNEED MATRIX:\n";
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++)
+            std::cout << need[i][j] << " ";
+
+        std::cout << "\n";
+    }
+
+    std::cout << "\nINITIAL SAFETY CHECK:\n";
+
+    if (safetyCheck(n, m, allocation, need,
+                    available, safeSequence)) {
+
+        std::cout << "System is in a SAFE state.\n";
+        std::cout << "Safe Sequence: ";
+
+        for (int i = 0; i < n; i++)
+            std::cout << "P" << safeSequence[i] << (i == n - 1 ? "\n" : " -> ");
+
+    } else {
+        std::cout << "System is in an UNSAFE state.\n";
+        return 0;
+    }
+
+    std::cout << "\nEnter resource units to ADD to Available:\n";
+
+    for (int j = 0; j < m; j++) {
+        std::cin >> change[j];
+
+        if (change[j] < 0) {
+            std::cout << "Invalid resource addition.\n";
+            return 1;
+        }
+
+        available[j] += change[j];
+    }
+
+    std::cout << "Available after addition: ";
+
+    for (int j = 0; j < m; j++)
+        std::cout << available[j] << " ";
+
+    if (safetyCheck(n, m, allocation, need,
+                    available, safeSequence))
+        std::cout << "\nSystem remains SAFE after addition.\n";
+    else
+        std::cout << "\nSystem is UNSAFE after addition.\n";
+
+    for (int j = 0; j < m; j++)
+        oldAvailable[j] = available[j];
+
+    std::cout << "\nEnter resource units to REMOVE from Available:\n";
+
+    for (int j = 0; j < m; j++) {
+        std::cin >> change[j];
+
+        if (change[j] < 0 || change[j] > available[j]) {
+            std::cout << "Invalid resource removal. Rejected.\n";
+            return 0;
+        }
+
+        available[j] -= change[j];
+    }
+
+    if (safetyCheck(n, m, allocation, need,
+                    available, safeSequence)) {
+
+        std::cout << "Removal is SAFE and accepted.\n";
+
+    } else {
+        for (int j = 0; j < m; j++)
+            available[j] = oldAvailable[j];
+
+        std::cout << "Removal makes system UNSAFE. Rejected.\n";
+    }
+
+    std::cout << "Final Available Resources: ";
+
+    for (int j = 0; j < m; j++)
+        std::cout << available[j] << " ";
+
+    std::cout << "\n";
+
+    return 0;
+}
+
+
+
+nano banker.cpp
+
+----------code----------
+
+g++ banker.cpp -o banker
+./banker
+
+
+
+
+Simple explanation:
+1. Enter the Allocation Matrix.
+2. Enter the Maximum Matrix.
+3. Calculate Need using Maximum − Allocation.
+4. Check whether the system is safe.
+5. Display the safe sequence.
+6. Add new resources and check safety again.
+7. Try removing resources.
+8. Reject removal if it makes the system unsafe.
+Important: A safe sequence is an order in which all processes can finish successfully.

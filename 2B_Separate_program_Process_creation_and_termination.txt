@@ -1,0 +1,64 @@
+#include <iostream>
+#include <cstdio>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+
+int main()
+{
+    pid_t pid;
+
+    std::cout << "Parent Process: PID = " << getpid() << "\n";
+
+    pid = fork();
+
+    if (pid < 0)
+    {
+        perror("Fork failed");
+        exit(1);
+    }
+    else if (pid == 0)
+    {
+        std::cout << "Child Process: PID = " << getpid() << "\n";
+        std::cout << "Child Process: Terminating.\n";
+        exit(0);
+    }
+    else
+    {
+        std::cout << "Parent Process: Child PID = " << pid << "\n";
+
+        wait(NULL);
+
+        std::cout << "Parent Process: Child terminated.\n";
+    }
+
+    return 0;
+}
+
+nano process_create.cpp
+
+--------code---------
+
+g++ process_create.cpp -o process_create
+./process_create
+
+
+Simple explanation:
+- fork() creates a new child process.
+- If fork() returns 0, it is the child process.
+- If it returns a positive value, it is the parent process.
+- exit(0) terminates the child.
+- wait(NULL) makes the parent wait for the child.
+
+
+Question	        Important function
+Create a process	fork()
+Get process ID	        getpid()
+Create PIPE	        pipe()
+Send message	        write()
+Receive message 	read()
+Wait for child  	wait()
+Terminate process	exit()
+Close PIPE	        close()

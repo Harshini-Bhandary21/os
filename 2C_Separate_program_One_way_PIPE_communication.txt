@@ -1,0 +1,81 @@
+#include <iostream>
+#include <cstdio>
+#include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
+
+int main()
+{
+    int pipefd[2];
+    pid_t pid;
+
+    char message[] = "Message through PIPE";
+    char buffer[100];
+
+    if (pipe(pipefd) == -1)
+    {
+        perror("pipe");
+        return 1;
+    }
+
+    pid = fork();
+
+    if (pid == 0)
+    {
+        close(pipefd[1]);
+
+        read(pipefd[0], buffer, sizeof(buffer));
+
+        std::cout << "Child received: " << buffer << "\n";
+
+        close(pipefd[0]);
+
+        exit(0);
+    }
+    else if (pid > 0)
+    {
+        close(pipefd[0]);
+
+        write(pipefd[1], message, strlen(message) + 1);
+
+        close(pipefd[1]);
+
+        wait(NULL);
+    }
+    else
+    {
+        perror("fork");
+        return 1;
+    }
+
+    return 0;
+}
+
+
+nano pipe_message.cpp
+
+--------code---------
+
+g++ pipe_message.cpp -o pipe_message
+./pipe_message
+
+
+Simple explanation:
+- The parent writes a message into the PIPE.
+- The child reads the message from the PIPE.
+- The unused pipe ends are closed.
+- The parent waits until the child finishes.
+
+
+Question	        Important function
+Create a process	fork()
+Get process ID	        getpid()
+Create PIPE	        pipe()
+Send message	        write()
+Receive message 	read()
+Wait for child  	wait()
+Terminate process	exit()
+Close PIPE	        close()

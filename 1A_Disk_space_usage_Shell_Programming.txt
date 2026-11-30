@@ -1,0 +1,31 @@
+#!/bin/bash
+
+echo "========================================"
+echo " FILE SYSTEM DISK SPACE USAGE"
+echo "========================================"
+
+df -h --output=source,size,used,avail,pcent,target
+
+echo "========================================"
+
+
+nano disk_usage.sh
+
+-----code------
+
+chmod +x disk_usage.sh
+./disk_usage.sh
+
+
+
+
+
+Explanation:
+- df displays disk space usage.
+- -h displays sizes in human-readable format (MB, GB).
+- source displays the filesystem.
+- size displays total space.
+- used displays used space.
+- avail displays available space.
+- pcent displays usage percentage.
+- target displays the mount point.

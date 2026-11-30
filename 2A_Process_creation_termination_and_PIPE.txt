@@ -1,0 +1,105 @@
+#include <iostream>
+#include <cstdio>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <string.h>
+
+
+int main()
+{
+    int pipefd[2];
+    pid_t pid;
+
+    char message[] = "Hello from Parent Process";
+    char buffer[100];
+
+    if (pipe(pipefd) == -1)
+    {
+        perror("Pipe creation failed");
+        exit(1);
+    }
+
+    std::cout << "PIPE created successfully.\n";
+    std::cout << "Main Process PID = " << getpid() << "\n";
+
+    pid = fork();
+
+    if (pid == -1)
+    {
+        perror("Process creation failed");
+        exit(1);
+    }
+
+    if (pid == 0)
+    {
+        std::cout << "Child Process: Created successfully. PID = " << getpid() << "\n";
+
+        close(pipefd[1]);
+
+        read(pipefd[0], buffer, sizeof(buffer));
+
+        std::cout << "Child Process: Message received: " << buffer << "\n";
+
+        close(pipefd[0]);
+
+        std::cout << "Child Process: Terminating...\n";
+        exit(0);
+    }
+    else
+    {
+        std::cout << "Parent Process: Child process created. PID = " << pid << "\n";
+
+        close(pipefd[0]);
+
+        write(pipefd[1], message, strlen(message) + 1);
+
+        std::cout << "Parent Process: Message sent to child.\n";
+
+        close(pipefd[1]);
+
+        wait(NULL);
+
+        std::cout << "Parent Process: Child process terminated.\n";
+        std::cout << "Parent Process: Terminating...\n";
+    }
+
+    return 0;
+}
+
+
+
+
+
+nano pipe_ipc.cpp
+
+------code-------
+
+g++ pipe_ipc.cpp -o pipe_ipc
+./pipe_ipc
+
+
+
+Simple explanation:
+1. pipe() creates a communication channel.
+2. fork() creates a child process.
+3. The parent sends a message using write().
+4. The child receives the message using read().
+5. The child terminates using exit().
+6. The parent waits using wait().
+Important:
+- pipefd[0] = Read end
+- pipefd[1] = Write end
+
+
+
+Question	        Important function
+Create a process	fork()
+Get process ID	        getpid()
+Create PIPE	        pipe()
+Send message	        write()
+Receive message 	read()
+Wait for child  	wait()
+Terminate process	exit()
+Close PIPE	        close()
